@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for you ♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky:      #a8c8f0;
+    --cobalt:   #5b8ec7;
+    --deepblue: #4a7ab0;
+    --cream:    #f8f4ed;
+    --sand:     #eeddc8;
+    --mist:     #ddeeff;
+    --fog:      #c8ddf0;
+    --gold:     #f4c842;
+    --beige:    #f5efe4;
+  }
+
+  body {
+    font-family: 'Caveat', cursive;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    user-select: none;
+    font-family: 'Caveat', cursive;
+    animation: floatDeco 6s ease-in-out infinite;
+  }
+  .deco:nth-child(2n) { animation-duration: 8s; }
+  .deco:nth-child(3n) { animation-duration: 7s; animation-delay: -2s; }
+  @keyframes floatDeco {
+    0%,100% { transform: translateY(0) rotate(var(--rot,0deg)); }
+    50%      { transform: translateY(-10px) rotate(calc(var(--rot,0deg) + 3deg)); }
+  }
+
+  .stage {
+    display: none;
+    position: relative;
+    min-height: 100vh;
+    z-index: 2;
+  }
+  .stage.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .video-wrap {
+    position: relative;
+    width: min(90vw, 700px);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(91,142,199,0.25), 0 0 0 6px white, 0 0 0 10px var(--sky);
+    transform: perspective(800px) rotateX(2deg);
+    transition: transform 0.3s;
+  }
+  .video-wrap:hover { transform: perspective(800px) rotateX(0deg) scale(1.01); }
+  .video-wrap video { width: 100%; display: block; background: #000; }
+
+  .video-wrap::before {
+    content: '✦  love  ✦  always  ✦  love  ✦  always  ✦  love  ✦  always  ✦';
+    position: absolute;
+    top: -14px; left: -20px; right: -20px;
+    z-index: 10;
+    background: rgba(168,200,240,0.85);
+    color: white;
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 6px 0;
+    transform: rotate(-1deg);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .msg-card {
+    position: relative;
+    width: min(88vw, 640px);
+    margin-top: 32px;
+    background: white;
+    border-radius: 14px;
+    padding: 30px 36px;
+    box-shadow: 4px 6px 0 var(--sky), 8px 10px 0 var(--fog);
+    transform: rotate(-0.6deg);
+    font-size: clamp(16px, 2.4vw, 22px);
+    line-height: 1.7;
+    color: #3a4a5a;
+    text-align: center;
+  }
+  .msg-card::after {
+    content: '';
+    position: absolute;
+    bottom: -12px; right: 24px;
+    width: 40px; height: 14px;
+    background: rgba(244,200,66,0.7);
+    transform: rotate(2deg);
+    border-radius: 3px;
+  }
+  .msg-card em { font-style: normal; color: var(--cobalt); font-weight: 700; }
+  .msg-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(28px, 5vw, 46px);
+    color: var(--cobalt);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  #heart-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(240,246,255,0.92);
+    backdrop-filter: blur(6px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #heart-overlay.show { display: flex; }
+
+  .big-heart {
+    font-size: clamp(100px, 25vw, 180px);
+    animation: heartbeat 1.2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 30px rgba(91,142,199,0.4));
+    line-height: 1;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%      { transform: scale(1.15); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.08); }
+    56%      { transform: scale(1); }
+  }
+
+  .heart-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(22px, 5vw, 36px);
+    color: var(--cobalt);
+    margin-top: 16px;
+    animation: fadeInUp 0.8s ease forwards;
+    text-align: center;
+  }
+  @keyframes fadeInUp {
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .polaroids {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    perspective: 600px;
+  }
+  .polaroid {
+    background: white;
+    padding: 10px 10px 28px;
+    width: clamp(90px,18vw,130px);
+    box-shadow: 3px 5px 14px rgba(0,0,0,0.12);
+    transform: rotate(var(--pr, 0deg)) rotateY(var(--py, 0deg));
+    transition: transform 0.4s;
+    font-family: 'Caveat', cursive;
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .polaroid:hover { transform: rotate(0deg) rotateY(0deg) scale(1.08) translateY(-6px); z-index:5; }
+  .polaroid-img {
+    width: 100%; aspect-ratio: 1;
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--mist) 0%, var(--sand) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(24px,6vw,40px);
+    margin-bottom: 6px;
+  }
+
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .float-heart {
+    position: absolute;
+    bottom: -60px;
+    font-size: var(--s, 20px);
+    animation: riseHeart var(--d, 8s) ease-in var(--delay, 0s) infinite;
+    opacity: 0;
+  }
+  @keyframes riseHeart {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity:0.6; }
+    100% { transform: translateY(-110vh) translateX(var(--dx,20px)) rotate(360deg); opacity:0; }
+  }
+
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    font-size: var(--ss, 14px);
+    animation: sparklePop 3s ease-in-out infinite;
+    animation-delay: var(--sd, 0s);
+    color: var(--gold);
+  }
+  @keyframes sparklePop {
+    0%,100% { opacity:0.2; transform: scale(0.8) rotate(0deg); }
+    50%      { opacity:1;   transform: scale(1.3) rotate(180deg); }
+  }
+
+  #stage1 { background: linear-gradient(160deg, #eef5ff 0%, #e8f3fd 50%, #f8f4ed 100%); }
+  #stage2 { background: linear-gradient(160deg, #f8f4ed 0%, #e8f0fd 50%, #eef5ff 100%); }
+  #stage3 { background: linear-gradient(160deg, #e8f0f8 0%, #f5f0e8 50%, #eaf2ff 100%); }
+
+  .ribbon {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(18px, 4vw, 30px);
+    color: white;
+    background: linear-gradient(90deg, var(--cobalt), var(--deepblue), var(--cobalt));
+    padding: 10px 40px;
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(91,142,199,0.3);
+    text-align: center;
+  }
+  .ribbon::before,.ribbon::after {
+    content: '';
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    border: 18px solid transparent;
+  }
+  .ribbon::before { left: -18px; border-right-color: var(--deepblue); }
+  .ribbon::after  { right: -18px; border-left-color: var(--deepblue); }
+
+  .confetti {
+    position: fixed; top: -10px;
+    pointer-events: none; z-index: 3;
+    font-size: 14px;
+    animation: confettiFall var(--cf, 5s) linear var(--cfd, 0s) infinite;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  .sticker {
+    position: absolute;
+    font-size: clamp(20px, 5vw, 36px);
+    animation: stickerWiggle 3s ease-in-out infinite;
+    pointer-events: none;
+    filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.1));
+  }
+  @keyframes stickerWiggle {
+    0%,100% { transform: rotate(var(--sr,0deg)); }
+    50%      { transform: rotate(calc(var(--sr,0deg) + 8deg)); }
+  }
+
+  @media (max-width: 600px) {
+    .msg-card { padding: 22px 20px; }
+    .ribbon::before,.ribbon::after { display:none; }
+    .polaroid { width: 80px; }
+  }
+
+  .heart-confetti-wrap {
+    position: fixed; inset:0; pointer-events:none; z-index:99;
+    overflow:hidden;
+  }
+  .hc {
+    position: absolute; top: -30px;
+    font-size: var(--hcs, 18px);
+    animation: hcFall var(--hcd, 4s) linear var(--hcdelay, 0s) infinite;
+    opacity: 0;
+  }
+  @keyframes hcFall {
+    0%   { opacity:1; transform: translateY(0) rotate(0deg); }
+    100% { opacity:0; transform: translateY(110vh) rotate(400deg); }
+  }
+
+  .stage-enter {
+    animation: stageIn 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+  @keyframes stageIn {
+    from { opacity:0; transform: scale(0.92) translateY(30px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  .padding-wrap {
+    padding: 40px 20px 60px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+<div id="sparklesWrap"></div>
+<div id="confettiWrap"></div>
+
+<span class="deco" style="top:5%;left:2%;--rot:-12deg;font-size:clamp(12px,2vw,16px);color:var(--cobalt);opacity:0.55">made with love ♡</span>
+<span class="deco" style="top:12%;right:3%;--rot:8deg;font-size:clamp(11px,1.8vw,14px);color:#7a9ab8;opacity:0.5">forever &amp; always</span>
+<span class="deco" style="bottom:20%;left:1%;--rot:-6deg;font-size:clamp(12px,2vw,17px);color:var(--cobalt);opacity:0.5">you are my fav ✿</span>
+<span class="deco" style="bottom:8%;right:2%;--rot:10deg;font-size:clamp(11px,1.8vw,14px);color:#8ab0c8;opacity:0.5">luckiest girl ever</span>
+<span class="deco" style="top:45%;left:1%;--rot:-15deg;font-size:clamp(10px,1.5vw,13px);color:#7a9ab8;opacity:0.45">✦ magic ✦</span>
+<span class="deco" style="top:55%;right:1%;--rot:7deg;font-size:clamp(10px,1.5vw,13px);color:var(--cobalt);opacity:0.45">dreamy ♡</span>
+
+<!-- STAGE 1 -->
+<div class="stage active" id="stage1">
+  <div class="padding-wrap">
+    <span class="sticker" style="top:18px;left:10px;--sr:-12deg">🌸</span>
+    <span class="sticker" style="top:18px;right:12px;--sr:10deg">✨</span>
+    <span class="sticker" style="bottom:80px;left:6px;--sr:8deg">🦋</span>
+    <span class="sticker" style="bottom:80px;right:8px;--sr:-6deg">🌷</span>
+
+    <div class="ribbon">happy birthday, my love 🎂</div>
+
+    <div class="video-wrap">
+      <video id="v1" playsinline>
+        <source src="v1.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="polaroids">
+      <div class="polaroid" style="--pr:-6deg;--py:-8deg">
+        <div class="polaroid-img">🌹</div>
+        forever
+      </div>
+      <div class="polaroid" style="--pr:3deg;--py:6deg">
+        <div class="polaroid-img">💫</div>
+        my world
+      </div>
+      <div class="polaroid" style="--pr:-4deg;--py:-5deg">
+        <div class="polaroid-img">🥂</div>
+        our story
+      </div>
+      <div class="polaroid" style="--pr:5deg;--py:8deg">
+        <div class="polaroid-img">🌙</div>
+        always
+      </div>
+    </div>
+
+    <div class="msg-card" id="msg1">
+      <span class="msg-title">happy birthday, dream man ♡</span>
+      I don't know how the universe decided to be this generous.
+      But it gave me <em>you</em>, and I've been grateful ever since.
+      These memories we've made, the way you look at me like I'm the only
+      one in every room... it's <em>proof</em> of something rare and beautiful.
+      This love we have? I hope it's the forever kind.
+      And deep in my heart, I know you feel that too. 🌸<br><br>
+      <em>Stay blessed, my love. Today and always.</em>
+    </div>
+
+    <p style="font-family:'Dancing Script',cursive;font-size:clamp(13px,2.5vw,18px);color:#7a90a8;margin-top:20px;opacity:0.8;text-align:center">
+      ✦ let the video finish ✦
+    </p>
+  </div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage" id="stage2">
+  <div class="padding-wrap">
+    <span class="sticker" style="top:18px;left:10px;--sr:-10deg">🌟</span>
+    <span class="sticker" style="top:18px;right:12px;--sr:8deg">🎀</span>
+    <span class="sticker" style="bottom:80px;left:6px;--sr:6deg">🌼</span>
+    <span class="sticker" style="bottom:80px;right:8px;--sr:-8deg">🦄</span>
+
+    <div class="ribbon">you amaze me every single day 🌟</div>
+
+    <div class="video-wrap">
+      <video id="v2" playsinline>
+        <source src="v2.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="polaroids">
+      <div class="polaroid" style="--pr:-4deg;--py:-6deg">
+        <div class="polaroid-img">🏆</div>
+        champion
+      </div>
+      <div class="polaroid" style="--pr:6deg;--py:5deg">
+        <div class="polaroid-img">🌊</div>
+        fearless
+      </div>
+      <div class="polaroid" style="--pr:-5deg;--py:-4deg">
+        <div class="polaroid-img">⭐</div>
+        shining
+      </div>
+      <div class="polaroid" style="--pr:3deg;--py:7deg">
+        <div class="polaroid-img">🌿</div>
+        growing
+      </div>
+    </div>
+
+    <div class="msg-card" id="msg2">
+      <span class="msg-title">proud of you doesn't even begin to cover it ♡</span>
+      Saying I'm proud of you isn't enough.
+      Because pride is just the <em>beginning</em>.
+      You've built yourself from the inside out,
+      quietly and beautifully, without asking for applause.
+      You are resilient where it counts,
+      soft where it matters,
+      and <em>so deeply, completely yourself</em>.
+      <br><br>
+      Watching you grow into the person you are
+      is one of the greatest privileges of my life.
+      I don't just admire you. I am in <em>awe</em> of you.
+      Every day you remind me that people can be
+      extraordinary without even trying to be.
+      <br><br>
+      <em>You are, and will always be, more than enough. ✦</em>
+    </div>
+
+  </div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage" id="stage3">
+  <div class="padding-wrap">
+    <span class="sticker" style="top:18px;left:10px;--sr:-8deg">🌙</span>
+    <span class="sticker" style="top:18px;right:12px;--sr:12deg">💫</span>
+    <span class="sticker" style="bottom:80px;left:6px;--sr:-10deg">🕊️</span>
+    <span class="sticker" style="bottom:80px;right:8px;--sr:6deg">🌸</span>
+
+    <div class="ribbon">past · present · forever 🌙</div>
+
+    <div class="video-wrap">
+      <video id="v3" playsinline>
+        <source src="v3.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="polaroids">
+      <div class="polaroid" style="--pr:-7deg;--py:-5deg">
+        <div class="polaroid-img">🕰️</div>
+        the past
+      </div>
+      <div class="polaroid" style="--pr:4deg;--py:6deg">
+        <div class="polaroid-img">✨</div>
+        the now
+      </div>
+      <div class="polaroid" style="--pr:-3deg;--py:-7deg">
+        <div class="polaroid-img">∞</div>
+        the forever
+      </div>
+    </div>
+
+    <div class="msg-card" id="msg3">
+      <span class="msg-title">to every version of you ♡</span>
+      To all versions of you...
+      the past that <em>shaped</em> you,
+      the now that <em>amazes</em> me,
+      and the forever I am
+      <em>holding onto with both hands</em>.
+      <br><br>
+      Every chapter of you is one I'd choose to read again.
+      The struggles, the quiet victories,
+      the ordinary Tuesdays and the ones that changed everything...
+      I want all of it.
+      <em>All of you.</em>
+      <br><br>
+      You are my favourite story, love.
+      And I hope you know how beautiful
+      you look from where I'm standing. 🌸🌙✦
+    </div>
+
+  </div>
+</div>
+
+<!-- HEART OVERLAY -->
+<div id="heart-overlay">
+  <div class="heart-confetti-wrap" id="heartConfetti"></div>
+  <div class="big-heart">🫀</div>
+  <div class="heart-label" id="heartLabel">click me ♡</div>
+  <p style="font-family:'Caveat',cursive;font-size:clamp(13px,2.5vw,17px);color:#7a90a8;margin-top:10px;opacity:0.7">tap the heart to continue</p>
+</div>
+
+<script>
+(function buildHearts() {
+  const wrap = document.getElementById('heartsBg');
+  const emojis = ['♡','♥','💙','💗','🩵','💕'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('span');
+    el.className = 'float-heart';
+    const size = 14 + Math.random() * 20;
+    const delay = Math.random() * 8;
+    const dur = 7 + Math.random() * 6;
+    const dx = (Math.random() - 0.5) * 80;
+    el.style.cssText = `--s:${size}px;--d:${dur}s;--delay:${delay}s;--dx:${dx}px;left:${Math.random()*100}%`;
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    wrap.appendChild(el);
+  }
+})();
+
+(function buildSparkles() {
+  const wrap = document.getElementById('sparklesWrap');
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('span');
+    el.className = 'sparkle';
+    el.textContent = ['✦','✧','⋆','★','✩'][Math.floor(Math.random()*5)];
+    el.style.cssText = `top:${Math.random()*95}%;left:${Math.random()*95}%;--ss:${10+Math.random()*10}px;--sd:${Math.random()*3}s`;
+    wrap.appendChild(el);
+  }
+})();
+
+(function buildConfetti() {
+  const wrap = document.getElementById('confettiWrap');
+  const bits = ['🎀','✿','🌸','✦','♡','🌟','🎊'];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('span');
+    el.className = 'confetti';
+    el.textContent = bits[Math.floor(Math.random()*bits.length)];
+    el.style.cssText = `left:${Math.random()*100}%;--cf:${4+Math.random()*6}s;--cfd:${Math.random()*5}s;font-size:${10+Math.random()*10}px`;
+    wrap.appendChild(el);
+  }
+})();
+
+function buildHeartConfetti() {
+  const wrap = document.getElementById('heartConfetti');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('span');
+    el.className = 'hc';
+    el.textContent = ['💙','💗','♡','🩵','💕'][Math.floor(Math.random()*5)];
+    el.style.cssText = `left:${Math.random()*100}%;--hcs:${12+Math.random()*16}px;--hcd:${3+Math.random()*4}s;--hcdelay:${Math.random()*3}s`;
+    wrap.appendChild(el);
+  }
+}
+
+let currentStage = 1;
+const overlay = document.getElementById('heart-overlay');
+const label   = document.getElementById('heartLabel');
+const v1 = document.getElementById('v1');
+const v2 = document.getElementById('v2');
+const v3 = document.getElementById('v3');
+
+v1.addEventListener('ended', () => showHeart('click me ♡', 1));
+v2.addEventListener('ended', () => showHeart('click me ♡', 2));
+v3.addEventListener('ended', () => showHeart('click me ♡', 3));
+
+function showHeart(text, fromStage) {
+  currentStage = fromStage;
+  label.textContent = text;
+  buildHeartConfetti();
+  overlay.classList.add('show');
+}
+
+overlay.addEventListener('click', () => {
+  overlay.classList.remove('show');
+  if (currentStage === 1) goToStage(2);
+  else if (currentStage === 2) goToStage(3);
+  else if (currentStage === 3) goToSecret();
+});
+
+function goToStage(n) {
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  const next = document.getElementById('stage' + n);
+  next.classList.add('active', 'stage-enter');
+  next.addEventListener('animationend', () => next.classList.remove('stage-enter'), { once: true });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const vid = document.getElementById('v' + n);
+  vid.currentTime = 0;
+  vid.play().catch(() => {});
+}
+
+function goToSecret() {
+  const parts = ['https://', 'z-23', '.vercel', '.app/'];
+  window.open(parts.join(''), '_blank', 'noopener');
+}
+
+window.addEventListener('load', () => {
+  v1.play().catch(() => {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(91,142,199,0.9);color:white;font-family:Caveat,cursive;font-size:18px;padding:10px 24px;border-radius:30px;z-index:200;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.15)';
+    hint.textContent = '▶  tap to start ♡';
+    hint.onclick = () => { v1.play(); hint.remove(); };
+    document.body.appendChild(hint);
+  });
+});
+</script>
+</body>
+</html>
